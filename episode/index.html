@@ -192,7 +192,8 @@ input[type=search]{flex:1 1 220px} input::placeholder{color:#55587d}
   .grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -18px;padding:8px 18px 26px;scrollbar-width:thin;scrollbar-color:var(--sun) transparent}
   .grid>.card{flex:0 0 72vw;scroll-snap-align:center;min-width:0}
 }
-.w{display:inline-block}
+.w{display:inline-block} h1 em,h2 em{font-style:normal}
+.ch{opacity:0} .ch.on{opacity:1} .ch.cur{box-shadow:.14em 0 0 currentColor}
 /* depth: every section is a sheet laid over the one before, with shapes drifting behind the content */
 main>section{position:relative;background:var(--table);overflow:clip}
 main>section+section{border-radius:var(--lap) var(--lap) 0 0;margin-top:calc(-1*var(--lap));box-shadow:0 -22px 44px rgba(8,10,50,.26)}
@@ -291,9 +292,18 @@ function words(el){ if (!el.dataset.w) { el.dataset.w = 1;
         const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = t; f.append(sp); });
       n.replaceWith(f); }); }
   return [...el.querySelectorAll(':scope > .w')]; }
+// important words are typed on, a few characters at a time, with a block cursor; the plain text is restored at the end
+function typeOn(el, delay = 0, chunk = 3, step = 45){ if (calm || !el || el.dataset.ty) return; el.dataset.ty = 1;
+  const txt = el.textContent; el.textContent = '';
+  const chars = [...txt].map(ch => { const sp = document.createElement('span'); sp.className = 'ch'; sp.textContent = ch; el.append(sp); return sp; });
+  let i = 0; const run = () => { if (!el.dataset.ty) return; if (i) chars[i-1].classList.remove('cur');
+    for (let k = 0; k < chunk && i < chars.length; k++) chars[i++].classList.add('on');
+    if (i < chars.length) { chars[i-1].classList.add('cur'); setTimeout(run, step); }
+    else setTimeout(() => { el.textContent = txt; delete el.dataset.ty; }, 220); };
+  setTimeout(run, delay); }
 // type is set word by word
 function riseWords(el, delay = 0, step = 45){ if (calm || !el) return;
-  words(el).forEach((w, i) => w.animate([{transform:'translateY(.55em) rotate(4deg)',opacity:0},{transform:'none',opacity:1}],{duration:560,delay:delay + Math.min(i,16)*step,easing:EASE,fill:'backwards'})); }
+  const ws = words(el); ws.forEach((w, i) => w.tagName === 'EM' ? typeOn(w, delay + Math.min(ws.length,16)*step + 120, 2, 75) : w.animate([{transform:'translateY(.55em) rotate(4deg)',opacity:0},{transform:'none',opacity:1}],{duration:560,delay:delay + Math.min(i,16)*step,easing:EASE,fill:'backwards'})); }
 function rise(n, delay = 0, y = 22){ if (calm || !n) return;
   n.animate([{transform:`translateY(${y}px)`,opacity:0},{transform:'none',opacity:1}],{duration:520,delay,easing:EASE,fill:'backwards'}); }
 function spin(g, delay = 0){ if (calm || !g) return;
@@ -318,8 +328,10 @@ function card(e, tag = 'h3'){
       <div class="acts">${research ? '' : '<button class="copy" type="button">Copy the line</button>'}<button class="unturn" type="button">Turn back</button></div></div>
   </div></article>`;
 }
-function flip(c, to, focus){
+function flip(c, to, focus, quiet){
   const f = to ?? !c.classList.contains('flipped');
+  if (f && !quiet && !c.classList.contains('research')) { const inner = c.querySelector('.inner');
+    typeOn(c.querySelector('.back .line'), (parseFloat(inner.style.transitionDelay) || 0) + 280, 4, 26); }
   c.classList.toggle('flipped', f);
   c.querySelector('.front').inert = f; c.querySelector('.back').inert = !f;
   if (focus) (f ? c.querySelector('.copy,.unturn') : c.querySelector('.turn')).focus({preventScroll:true});
@@ -388,7 +400,7 @@ document.addEventListener('click', ev => {
 document.getElementById('bigcard').innerHTML = card(byId['1.2'], 'p');
 dealIn(document.querySelectorAll('#bigcard .card'), 0, 1);
 rise(document.querySelector('.stacky h1'), 80, 16);
-rise(document.querySelector('.sayit'), 180, 26); spin(document.querySelector('.sayit .g'), 380); riseWords(document.getElementById('theline'), 320, 32);
+rise(document.querySelector('.sayit'), 180, 26); spin(document.querySelector('.sayit .g'), 380); typeOn(document.getElementById('theline'), 420, 3, 30);
 rise(document.querySelector('.sayit .btn'), 900, 12);
 const bars = document.querySelector('.bars');
 onceInView(bars, () => bars.querySelectorAll('.bar').forEach((b, i) => {

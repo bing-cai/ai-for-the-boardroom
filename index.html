@@ -192,7 +192,8 @@ input[type=search]{flex:1 1 220px} input::placeholder{color:#55587d}
   .grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -18px;padding:8px 18px 26px;scrollbar-width:thin;scrollbar-color:var(--sun) transparent}
   .grid>.card{flex:0 0 72vw;scroll-snap-align:center;min-width:0}
 }
-.w{display:inline-block}
+.w{display:inline-block} h1 em,h2 em{font-style:normal}
+.ch{opacity:0} .ch.on{opacity:1} .ch.cur{box-shadow:.14em 0 0 currentColor}
 /* depth: every section is a sheet laid over the one before, with shapes drifting behind the content */
 main>section{position:relative;background:var(--table);overflow:clip}
 main>section+section{border-radius:var(--lap) var(--lap) 0 0;margin-top:calc(-1*var(--lap));box-shadow:0 -22px 44px rgba(8,10,50,.26)}
@@ -235,12 +236,12 @@ main>section>.deco{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-e
 </div></section>
 
 <section class="on-sun"><div class="wrap">
-  <div class="head"><h2>Eight suits, one for every worry</h2></div>
+  <div class="head"><h2>Eight suits, one for every <em>worry</em></h2></div>
   <div class="suits" id="suits"></div>
 </div></section>
 
 <section class="on-stock"><div class="wrap">
-  <div class="head"><h2>Two minutes in five beats</h2><p class="lede">Every video runs the same way, so you always know where the line is.</p></div>
+  <div class="head"><h2>Two minutes in <em>five beats</em></h2><p class="lede">Every video runs the same way, so you always know where the line is.</p></div>
   <div class="beats">
     <div class="beat b1" data-g="1"><b>The line</b><span>You get it in the first three seconds.</span></div>
     <div class="beat b2" data-g="4"><b>The question</b><span>In the words a board member would use.</span></div>
@@ -253,7 +254,7 @@ main>section>.deco{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-e
 </div></section>
 
 <section class="on-ink"><div class="wrap kd">
-  <div class="head" style="margin:0"><h2>Paid for knowing, or paid for doing?</h2>
+  <div class="head" style="margin:0"><h2>Paid for <em>knowing</em>, or paid for <em>doing?</em></h2>
     <p class="lede">A distributor's margin pays for two kinds of work. AI makes knowing nearly free. It hardly touches doing.</p>
     <p><a class="btn small" href="./deck/#suit-3">See the suit</a></p></div>
   <div>
@@ -266,7 +267,7 @@ main>section>.deco{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-e
 </div></section>
 
 <section><div class="wrap headrow" style="margin-bottom:28px">
-  <div class="head" style="margin:0"><h2>The first ten off the deck.</h2><p class="lede">Scripts are written. Films follow. Turn any card over.</p></div>
+  <div class="head" style="margin:0"><h2>The <em>first ten</em> off the deck.</h2><p class="lede">Scripts are written. Films follow. Turn any card over.</p></div>
   <div class="arrows"><button id="prev" type="button" aria-label="Previous cards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" type="button" aria-label="Next cards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
 </div>
 <div class="spread" id="ten" tabindex="0" aria-label="The first ten cards"></div>
@@ -274,7 +275,7 @@ main>section>.deco{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-e
 </section>
 
 <section class="on-coral"><div class="wrap">
-  <div class="head"><h2>Why boards keep asking.</h2></div>
+  <div class="head"><h2><em>Why</em> boards keep asking.</h2></div>
   <div class="proof">
     <div class="fig"><b>65%</b><p>of CEOs put AI in their top three priorities.</p><span class="stamp">BCG AI Radar, Jan 2026</span></div>
     <div class="fig"><b>2 in 3</b><p>companies are still planning or piloting.</p><span class="stamp">Oliver Wyman, Apr 2026</span></div>
@@ -284,7 +285,7 @@ main>section>.deco{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-e
 
 <section class="on-sun"><div class="wrap duo">
   <div class="facedown"><span>Bing's card<br>is still face down</span></div>
-  <div class="head" style="margin:0"><h2>Dealt by Bing, with no pitch</h2>
+  <div class="head" style="margin:0"><h2>Dealt by Bing, with <em>no pitch</em></h2>
     <p class="lede">No product is named and nothing is sold in any video. Her own words and photo come here once she has written them.</p>
     <p class="note">Instagram, LinkedIn and YouTube. Links follow when the channel has its name.</p></div>
 </div></section>
@@ -320,9 +321,18 @@ function words(el){ if (!el.dataset.w) { el.dataset.w = 1;
         const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = t; f.append(sp); });
       n.replaceWith(f); }); }
   return [...el.querySelectorAll(':scope > .w')]; }
+// important words are typed on, a few characters at a time, with a block cursor; the plain text is restored at the end
+function typeOn(el, delay = 0, chunk = 3, step = 45){ if (calm || !el || el.dataset.ty) return; el.dataset.ty = 1;
+  const txt = el.textContent; el.textContent = '';
+  const chars = [...txt].map(ch => { const sp = document.createElement('span'); sp.className = 'ch'; sp.textContent = ch; el.append(sp); return sp; });
+  let i = 0; const run = () => { if (!el.dataset.ty) return; if (i) chars[i-1].classList.remove('cur');
+    for (let k = 0; k < chunk && i < chars.length; k++) chars[i++].classList.add('on');
+    if (i < chars.length) { chars[i-1].classList.add('cur'); setTimeout(run, step); }
+    else setTimeout(() => { el.textContent = txt; delete el.dataset.ty; }, 220); };
+  setTimeout(run, delay); }
 // type is set word by word
 function riseWords(el, delay = 0, step = 45){ if (calm || !el) return;
-  words(el).forEach((w, i) => w.animate([{transform:'translateY(.55em) rotate(4deg)',opacity:0},{transform:'none',opacity:1}],{duration:560,delay:delay + Math.min(i,16)*step,easing:EASE,fill:'backwards'})); }
+  const ws = words(el); ws.forEach((w, i) => w.tagName === 'EM' ? typeOn(w, delay + Math.min(ws.length,16)*step + 120, 2, 75) : w.animate([{transform:'translateY(.55em) rotate(4deg)',opacity:0},{transform:'none',opacity:1}],{duration:560,delay:delay + Math.min(i,16)*step,easing:EASE,fill:'backwards'})); }
 function rise(n, delay = 0, y = 22){ if (calm || !n) return;
   n.animate([{transform:`translateY(${y}px)`,opacity:0},{transform:'none',opacity:1}],{duration:520,delay,easing:EASE,fill:'backwards'}); }
 function spin(g, delay = 0){ if (calm || !g) return;
@@ -347,8 +357,10 @@ function card(e, tag = 'h3'){
       <div class="acts">${research ? '' : '<button class="copy" type="button">Copy the line</button>'}<button class="unturn" type="button">Turn back</button></div></div>
   </div></article>`;
 }
-function flip(c, to, focus){
+function flip(c, to, focus, quiet){
   const f = to ?? !c.classList.contains('flipped');
+  if (f && !quiet && !c.classList.contains('research')) { const inner = c.querySelector('.inner');
+    typeOn(c.querySelector('.back .line'), (parseFloat(inner.style.transitionDelay) || 0) + 280, 4, 26); }
   c.classList.toggle('flipped', f);
   c.querySelector('.front').inert = f; c.querySelector('.back').inert = !f;
   if (focus) (f ? c.querySelector('.copy,.unturn') : c.querySelector('.turn')).focus({preventScroll:true});
