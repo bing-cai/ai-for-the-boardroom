@@ -170,8 +170,8 @@ input[type=search]{flex:1 1 220px} input::placeholder{color:#55587d}
 .bar i.lo{background:var(--coral)}
 .script{display:flex;flex-direction:column;gap:14px}
 .part{border-radius:22px;padding:clamp(20px,3vw,30px);display:flex;flex-direction:column;gap:12px}
-.part h3{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:1.9rem;line-height:1;display:flex;gap:10px;align-items:center}
-.part h3 .g{width:22px;height:22px} .part p{max-width:34em}
+.part .ph{letter-spacing:0;font-family:var(--display);font-stretch:75%;font-weight:800;font-size:1.9rem;line-height:1;display:flex;gap:10px;align-items:center}
+.part .ph .g{width:22px;height:22px} .part p{max-width:34em}
 .on-mist{background:#e9ecff;color:var(--ink)}
 .sayit .bigline{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:clamp(2.3rem,5.4vw,4.2rem);line-height:.98;letter-spacing:-.015em;max-width:none;text-wrap:balance}
 .stacky{display:flex;flex-direction:column;gap:clamp(22px,3vw,34px)}
@@ -236,13 +236,13 @@ function dealIn(nodes, step = 45, max = 12){ if (calm) return;
     n.animate([{transform:`translate(0,46px) rotate(${r}deg) scale(.94)`,opacity:0},{transform: rest === 'none' ? 'none' : rest, opacity:1}],{duration:520,delay:i*step,easing:EASE,fill:'backwards'}); }); }
 function onceInView(el, fn){ if (calm || !('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {threshold:.08}); io.observe(el); }
-function card(e){
+function card(e, tag = 'h3'){
   const title = e.cover || e.q, research = e.status === 'research';
   const back = research ? `<p class="line m">Still being checked. No line until the facts hold.</p>`
                         : `<p class="line ${size(e.point,70,120)}">${esc(e.point)}</p>`;
   return `<article class="card f-${FRONT[e.s]}${research ? ' research' : ''}" data-id="${e.id}"><div class="inner">
     <div class="face front"><span class="idx">${e.id}${glyph(e.s)}</span>${glyph(e.s,'big')}
-      <h3 class="q ${size(title,30,58)}">${esc(title)}</h3><span class="hits">${esc(e.line)}</span>
+      <${tag} class="q ${size(title,30,58)}">${esc(title)}</${tag}><span class="hits">${esc(e.line)}</span>
       <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.6M20 4v4.6h-4.6M20 12a8 8 0 0 1-13.7 5.6L4 15.4M4 20v-4.6h4.6"/></svg></span>
       <button class="turn" type="button" aria-label="Turn over card ${e.id}: ${esc(title)}"></button></div>
     <div class="face back" inert><span class="idx">${e.id}${glyph(e.s)}</span>${back}

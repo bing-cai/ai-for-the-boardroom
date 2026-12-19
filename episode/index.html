@@ -170,8 +170,8 @@ input[type=search]{flex:1 1 220px} input::placeholder{color:#55587d}
 .bar i.lo{background:var(--coral)}
 .script{display:flex;flex-direction:column;gap:14px}
 .part{border-radius:22px;padding:clamp(20px,3vw,30px);display:flex;flex-direction:column;gap:12px}
-.part h3{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:1.9rem;line-height:1;display:flex;gap:10px;align-items:center}
-.part h3 .g{width:22px;height:22px} .part p{max-width:34em}
+.part .ph{letter-spacing:0;font-family:var(--display);font-stretch:75%;font-weight:800;font-size:1.9rem;line-height:1;display:flex;gap:10px;align-items:center}
+.part .ph .g{width:22px;height:22px} .part p{max-width:34em}
 .on-mist{background:#e9ecff;color:var(--ink)}
 .sayit .bigline{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:clamp(2.3rem,5.4vw,4.2rem);line-height:.98;letter-spacing:-.015em;max-width:none;text-wrap:balance}
 .stacky{display:flex;flex-direction:column;gap:clamp(22px,3vw,34px)}
@@ -204,7 +204,7 @@ input[type=search]{flex:1 1 220px} input::placeholder{color:#55587d}
   <div class="pin"><div id="bigcard" style="width:100%"></div><p class="note">Series 1, card 1.2. Turn it over.</p></div>
   <div class="stacky">
     <h1 style="font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1">Sales are up and headcount is flat. Is that permanent?</h1>
-    <div class="part on-sun sayit"><h3 data-g="1">The line</h3><p class="bigline" id="theline">We are growing without adding people. I want that tracked as a number, because investors already ask for it.</p><div><button class="btn ink" id="copyline" type="button">Copy the line</button></div></div>
+    <div class="part on-sun sayit"><h2 class="ph" data-g="1">The line</h2><p class="bigline" id="theline">We are growing without adding people. I want that tracked as a number, because investors already ask for it.</p><div><button class="btn ink" id="copyline" type="button">Copy the line</button></div></div>
     <div class="film">The film goes here once it is recorded. About two minutes.</div>
     <div class="sheet"><div class="bars">
       <h2 style="font-size:2.2rem">Fastenal, third quarter 2026</h2>
@@ -213,16 +213,16 @@ input[type=search]{flex:1 1 220px} input::placeholder{color:#55587d}
       <p class="note">Source: Fastenal Q3 2026 earnings call, 14 October 2026. The staff bar is drawn at its upper limit of 1%.</p>
     </div></div>
     <div class="script">
-      <div class="part on-coral"><h3 data-g="4">The question</h3>
+      <div class="part on-coral"><h2 class="ph" data-g="4">The question</h2>
         <p>Analysts asked distributors this again and again this year. You grew sales, your headcount stayed flat. Is that permanent?</p>
         <p>Fastenal's finance chief called the gain structural. In plain words: it stays. Their chief executive gave one example. A sourcing and quoting job that took five or six days can now take about fifteen minutes.</p>
         <p>US Foods lowered its plan for hiring salespeople, because each one now gets more done.</p></div>
-      <div class="part on-stock"><h3 data-g="8">Why</h3>
+      <div class="part on-stock"><h2 class="ph" data-g="8">Why</h2>
         <p>Think of a motorway. You can add a lane, or you can get more cars through the lanes you have. For years, growth meant adding lanes. This is the second way.</p></div>
-      <div class="part on-ink"><h3 data-g="7">What it means</h3>
+      <div class="part on-ink"><h2 class="ph" data-g="7">What it means</h2>
         <p><strong>Strategy.</strong> This is not a layoff story. It is a story about not hiring. That is far easier to explain to your people.</p>
         <p><strong>Financials.</strong> If sales grow fifteen percent and staff cost grows one, the difference lands in the margin. Track sales per employee, every quarter.</p></div>
-      <div class="part on-mist"><h3 data-g="6">Open questions</h3>
+      <div class="part on-mist"><h2 class="ph" data-g="6">Open questions</h2>
         <p>Does it hold in a downturn, when sales fall and the people are still there?</p>
         <p>Where do the experienced people of the future come from, if we hire fewer juniors today?</p>
         <p><strong>And you:</strong> are you growing without adding, or have you not measured it yet?</p></div>
@@ -261,13 +261,13 @@ function dealIn(nodes, step = 45, max = 12){ if (calm) return;
     n.animate([{transform:`translate(0,46px) rotate(${r}deg) scale(.94)`,opacity:0},{transform: rest === 'none' ? 'none' : rest, opacity:1}],{duration:520,delay:i*step,easing:EASE,fill:'backwards'}); }); }
 function onceInView(el, fn){ if (calm || !('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {threshold:.08}); io.observe(el); }
-function card(e){
+function card(e, tag = 'h3'){
   const title = e.cover || e.q, research = e.status === 'research';
   const back = research ? `<p class="line m">Still being checked. No line until the facts hold.</p>`
                         : `<p class="line ${size(e.point,70,120)}">${esc(e.point)}</p>`;
   return `<article class="card f-${FRONT[e.s]}${research ? ' research' : ''}" data-id="${e.id}"><div class="inner">
     <div class="face front"><span class="idx">${e.id}${glyph(e.s)}</span>${glyph(e.s,'big')}
-      <h3 class="q ${size(title,30,58)}">${esc(title)}</h3><span class="hits">${esc(e.line)}</span>
+      <${tag} class="q ${size(title,30,58)}">${esc(title)}</${tag}><span class="hits">${esc(e.line)}</span>
       <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.6M20 4v4.6h-4.6M20 12a8 8 0 0 1-13.7 5.6L4 15.4M4 20v-4.6h4.6"/></svg></span>
       <button class="turn" type="button" aria-label="Turn over card ${e.id}: ${esc(title)}"></button></div>
     <div class="face back" inert><span class="idx">${e.id}${glyph(e.s)}</span>${back}
@@ -295,7 +295,7 @@ document.addEventListener('click', ev => {
   if (ev.target.closest('.turn,.unturn')) flip(c, undefined, true);
 });
 
-document.getElementById('bigcard').innerHTML = card(byId['1.2']);
+document.getElementById('bigcard').innerHTML = card(byId['1.2'], 'p');
 document.getElementById('copyline').addEventListener('click', async ev => { const b = ev.currentTarget;
   try { await navigator.clipboard.writeText(byId['1.2'].point); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Select the line to copy'; }
   setTimeout(() => b.textContent = 'Copy the line', 1800); });
