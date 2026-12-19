@@ -64,7 +64,7 @@ nav{display:flex;gap:22px;font-weight:600;font-size:1rem} nav a{text-decoration:
 .f-coral .mark svg{stroke:var(--coral)} .f-sun .mark svg{stroke:var(--sun)} .f-ink .mark svg{stroke:var(--ink)} .f-stock .mark svg{stroke:var(--stock)}
 .turn{position:absolute;inset:0;background:none;border:0;cursor:pointer;border-radius:6.5cqw;z-index:2}
 .line{font-family:var(--display);font-stretch:75%;font-weight:800;line-height:1.04;letter-spacing:-.01em;margin:auto 0;text-wrap:pretty}
-.line.s{font-size:14.5cqw} .line.m{font-size:11.6cqw} .line.l{font-size:9.4cqw}
+.line.s{font-size:14cqw} .line.m{font-size:11cqw} .line.l{font-size:9cqw} .line.xl{font-size:7.7cqw}
 .research .line{color:var(--ink-soft)}
 .stamp{align-self:flex-start;font-size:max(4cqw,.75rem);font-weight:700;color:var(--coral-deep);border:max(.6cqw,2px) solid var(--coral-deep);border-radius:1.6cqw;padding:.8cqw 2.4cqw;transform:rotate(-3deg);margin-bottom:4cqw;line-height:1.3}
 .acts{display:flex;gap:2.5cqw;flex-wrap:wrap}
@@ -76,7 +76,7 @@ nav{display:flex;gap:22px;font-weight:600;font-size:1rem} nav a{text-decoration:
 .hero{padding-top:clamp(28px,5vw,64px)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
 .hero .say{display:flex;flex-direction:column;gap:26px;align-items:flex-start}
-.hero h1{font-size:clamp(3.6rem,10.5vw,7.6rem);line-height:.9} .hero h1 em{font-style:normal;color:var(--sun);white-space:nowrap}
+.hero h1{font-size:clamp(3.6rem,10.5vw,7.6rem);line-height:.9;letter-spacing:0} .hero h1 em{font-style:normal;color:var(--sun);white-space:nowrap}
 .dealrow{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center}
 .stage{position:relative;aspect-ratio:1/1.08;width:100%;max-width:600px;justify-self:center}
 .stage .slot{position:absolute;width:60%;left:22%;top:6%;transform-origin:50% 115%}
@@ -185,7 +185,7 @@ input[type=search]{flex:1 1 220px} input::placeholder{color:#55587d}
   .beats{grid-template-columns:1fr} .playhead{display:none} .beat{min-height:0;flex-direction:row;align-items:center;gap:14px;padding:16px 18px} .beat .g{margin:0;flex:none} .beat b{flex:0 0 5.2em}
   .proof{grid-template-columns:1fr;gap:34px}
   .duo{grid-template-columns:1fr} .facedown{max-width:200px}
-  .ep .pin{position:static;max-width:320px}
+  .ep .pin{position:static;max-width:150px;gap:8px} .ep{gap:18px} .sayit .bigline{font-size:2rem}
   .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px;padding:2px 18px 8px;scrollbar-width:none} .chip{flex:none}
 }
 @media (max-width:600px){
@@ -225,7 +225,7 @@ const G = {1:'<circle cx="12" cy="12" r="9.5"/>',2:'<path d="M12 2.5 22.5 21h-21
   7:'<path d="M2.5 21.5v-7h5v7zM9.5 21.5v-12h5v12zM16.5 21.5v-19h5v19z"/>',8:'<path d="M2.5 16.5a9.5 9.5 0 0 1 19 0z"/>'};
 const glyph = (s, c='') => `<svg class="g ${c}" viewBox="0 0 24 24" aria-hidden="true">${G[s]}</svg>`;
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const size = (t, a, b) => t.length <= a ? 's' : t.length <= b ? 'm' : 'l';
+const size = (t, a, b, c = 1e9) => t.length <= a ? 's' : t.length <= b ? 'm' : t.length <= c ? 'l' : 'xl';
 const byId = Object.fromEntries(D.eps.map(e => [e.id, e]));
 // automated screenshots get the resting page; add #motion to record the animations
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.webdriver && location.hash !== '#motion');
@@ -239,7 +239,7 @@ function onceInView(el, fn){ if (calm || !('IntersectionObserver' in window)) re
 function card(e, tag = 'h3'){
   const title = e.cover || e.q, research = e.status === 'research';
   const back = research ? `<p class="line m">Still being checked. No line until the facts hold.</p>`
-                        : `<p class="line ${size(e.point,70,120)}">${esc(e.point)}</p>`;
+                        : `<p class="line ${size(e.point,48,84,122)}">${esc(e.point)}</p>`;
   return `<article class="card f-${FRONT[e.s]}${research ? ' research' : ''}" data-id="${e.id}"><div class="inner">
     <div class="face front"><span class="idx">${e.id}${glyph(e.s)}</span>${glyph(e.s,'big')}
       <${tag} class="q ${size(title,30,58)}">${esc(title)}</${tag}><span class="hits">${esc(e.line)}</span>
