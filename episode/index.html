@@ -192,6 +192,10 @@ input[type=search]{flex:1 1 220px} input::placeholder{color:#55587d}
   .grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -18px;padding:8px 18px 26px;scrollbar-width:thin;scrollbar-color:var(--sun) transparent}
   .grid>.card{flex:0 0 72vw;scroll-snap-align:center;min-width:0}
 }
+.reel{justify-content:safe center;gap:clamp(18px,3vw,44px);padding-top:26px}
+.reel>.film9{flex:0 0 min(70vw,290px);margin:0;display:flex;flex-direction:column;gap:14px}
+.film9 video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:var(--ink);border-radius:26px;box-shadow:0 22px 44px rgba(8,10,50,.42);border:6px solid var(--stock)}
+.film9 figcaption{display:flex;flex-direction:column;gap:2px;rotate:0deg} .film9 b{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:1.5rem;line-height:1.05} .film9 span{font-size:.92rem;font-weight:600;opacity:.85}
 .w{display:inline-block} h1 em,h2 em{font-style:normal}
 .ch{opacity:0} .ch.on{opacity:1} .ch.cur{box-shadow:.14em 0 0 currentColor}
 /* depth: every section is a sheet laid over the one before, with shapes drifting behind the content */
@@ -359,7 +363,7 @@ document.querySelectorAll('main > section').forEach((sec, i) => { const hero = s
   const layer = document.createElement('div'); layer.className = 'deco'; layer.setAttribute('aria-hidden', 'true');
   layer.innerHTML = DECO[i % DECO.length].map(([g,x,y,w,sp,r]) => `<i style="left:${x}%;top:${y}%;width:${w}vw" data-sp="${sp}" data-r="${r}">${glyph(g)}</i>`).join('') +
     (hero ? FLOAT.map(([bg,x,y,w,sp,r,c]) => `<i class="fc ${c}" style="left:${x}%;top:${y}%;width:${w}vw;${bg ? 'background:' + bg + ';' : ''}rotate:${r}deg" data-sp="${sp}" data-r="${r/2}" data-r0="${r}" data-z="${sp}"></i>`).join('') : '') +
-    (sec.querySelector('.spread') ? '<i class="tape" data-x="-.55">Pick a card. Say it in the meeting. Pick a card.</i>' : '');
+    (sec.querySelector('#ten') ? '<i class="tape" data-x="-.55">Pick a card. Say it in the meeting. Pick a card.</i>' : '');
   sec.prepend(layer);
   layer.querySelectorAll('i').forEach(n => pars.push({n, sec, sp:+n.dataset.sp || 0, r:+n.dataset.r || 0, r0:+n.dataset.r0 || 0, x:+n.dataset.x || 0, z:+n.dataset.z || 0}));
 });

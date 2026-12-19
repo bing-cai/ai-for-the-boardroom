@@ -192,6 +192,10 @@ input[type=search]{flex:1 1 220px} input::placeholder{color:#55587d}
   .grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -18px;padding:8px 18px 26px;scrollbar-width:thin;scrollbar-color:var(--sun) transparent}
   .grid>.card{flex:0 0 72vw;scroll-snap-align:center;min-width:0}
 }
+.reel{justify-content:safe center;gap:clamp(18px,3vw,44px);padding-top:26px}
+.reel>.film9{flex:0 0 min(70vw,290px);margin:0;display:flex;flex-direction:column;gap:14px}
+.film9 video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:var(--ink);border-radius:26px;box-shadow:0 22px 44px rgba(8,10,50,.42);border:6px solid var(--stock)}
+.film9 figcaption{display:flex;flex-direction:column;gap:2px;rotate:0deg} .film9 b{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:1.5rem;line-height:1.05} .film9 span{font-size:.92rem;font-weight:600;opacity:.85}
 .w{display:inline-block} h1 em,h2 em{font-style:normal}
 .ch{opacity:0} .ch.on{opacity:1} .ch.cur{box-shadow:.14em 0 0 currentColor}
 /* depth: every section is a sheet laid over the one before, with shapes drifting behind the content */
@@ -253,6 +257,7 @@ main>section>.deco{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-e
   <div class="clock"><span>0:00</span><span>about 2:00</span></div>
 </div></section>
 
+<section id="films"><div class="wrap"><div class="head"><h2>See one <em>played</em></h2><p class="lede">Sample films, cut from takes Bing recorded in June on another subject. They show the look. The channel's own episodes follow.</p></div></div><div class="spread reel"><figure class="film9"><video controls playsinline preload="none" poster="films/fde-mindset.jpg" src="films/fde-mindset.mp4" aria-label="The mindset shift"></video><figcaption><b>The mindset shift</b><span>Sample · June take · draft</span></figcaption></figure></div></section>
 <section class="on-ink"><div class="wrap kd">
   <div class="head" style="margin:0"><h2>Paid for <em>knowing</em>, or paid for <em>doing?</em></h2>
     <p class="lede">A distributor's margin pays for two kinds of work. AI makes knowing nearly free. It hardly touches doing.</p>
@@ -388,7 +393,7 @@ document.querySelectorAll('main > section').forEach((sec, i) => { const hero = s
   const layer = document.createElement('div'); layer.className = 'deco'; layer.setAttribute('aria-hidden', 'true');
   layer.innerHTML = DECO[i % DECO.length].map(([g,x,y,w,sp,r]) => `<i style="left:${x}%;top:${y}%;width:${w}vw" data-sp="${sp}" data-r="${r}">${glyph(g)}</i>`).join('') +
     (hero ? FLOAT.map(([bg,x,y,w,sp,r,c]) => `<i class="fc ${c}" style="left:${x}%;top:${y}%;width:${w}vw;${bg ? 'background:' + bg + ';' : ''}rotate:${r}deg" data-sp="${sp}" data-r="${r/2}" data-r0="${r}" data-z="${sp}"></i>`).join('') : '') +
-    (sec.querySelector('.spread') ? '<i class="tape" data-x="-.55">Pick a card. Say it in the meeting. Pick a card.</i>' : '');
+    (sec.querySelector('#ten') ? '<i class="tape" data-x="-.55">Pick a card. Say it in the meeting. Pick a card.</i>' : '');
   sec.prepend(layer);
   layer.querySelectorAll('i').forEach(n => pars.push({n, sec, sp:+n.dataset.sp || 0, r:+n.dataset.r || 0, r0:+n.dataset.r0 || 0, x:+n.dataset.x || 0, z:+n.dataset.z || 0}));
 });
@@ -484,6 +489,8 @@ range.addEventListener('input', setK);
 if (calm) setK(); else { cols.forEach(c => c.style.transform = 'translateY(0)'); kbar.style.width = '0%';
   onceInView(document.querySelector('.margin'), () => { cols.forEach((c, i) => c.style.transitionDuration = (900 + i*300) + 'ms'); kbar.style.transitionDuration = '1100ms'; setK();
     setTimeout(() => { cols.forEach(c => c.style.transitionDuration = ''); kbar.style.transitionDuration = ''; }, 1400); stampIn(document.querySelector('.guess'), 900); }, [document.querySelector('.guess')]); }
+const reelEls = document.querySelectorAll('.reel .film9');
+if (reelEls.length) onceInView(document.querySelector('.reel'), () => dealIn(reelEls, 110, 4), reelEls);
 const tenEls = [...sp.querySelectorAll('.card')].slice(0, 6);
 onceInView(sp, () => dealIn(tenEls, 70, 6), tenEls);
 const figs = document.querySelectorAll('.proof .fig');
