@@ -36,8 +36,8 @@ header.top .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}
 nav{display:flex;gap:22px;font-weight:600;font-size:1rem} nav a{text-decoration:none} nav a:hover,nav a[aria-current]{text-decoration:underline}
 
 .btn{display:inline-flex;align-items:center;gap:10px;border:0;cursor:pointer;background:var(--sun);color:var(--ink);font-weight:800;font-size:1.25rem;
-  padding:16px 30px;border-radius:99px;text-decoration:none;transition:transform .2s var(--ease)}
-.btn:hover{transform:translateY(-2px) rotate(-1deg)} .btn:active{transform:translateY(1px)}
+  padding:16px 30px;border-radius:99px;text-decoration:none}
+.btn{transition:filter .15s var(--ease),transform .12s var(--ease)} .btn:hover{filter:brightness(1.08)} .btn:active{transform:scale(.97)}
 .btn.ink{background:var(--ink);color:var(--stock)} .btn.small{font-size:1rem;padding:11px 20px}
 
 /* ---- the card ---- */
@@ -86,8 +86,9 @@ nav{display:flex;gap:22px;font-weight:600;font-size:1rem} nav a{text-decoration:
 /* ---- suits ---- */
 .suits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,26px)}
 .suit{container-type:inline-size;aspect-ratio:5/7;border-radius:7% / 5%;padding:8%;text-decoration:none;display:flex;flex-direction:column;position:relative;overflow:hidden;
-  box-shadow:0 12px 26px rgba(20,22,58,.28);transition:transform .35s var(--ease)}
-.suit:nth-child(odd){transform:rotate(-1.6deg)} .suit:nth-child(even){transform:rotate(1.4deg)} .suit:hover{transform:translateY(-8px) rotate(0)}
+  box-shadow:0 12px 26px rgba(20,22,58,.28)}
+.suit:nth-child(odd){transform:rotate(-1.6deg)} .suit:nth-child(even){transform:rotate(1.4deg)}
+.suit .g{transition:transform .5s var(--ease);transform-origin:50% 50%} .suit:hover .g,.suit:focus-visible .g{transform:rotate(90deg) scale(1.1)}
 .suit .g{width:44cqw;height:44cqw}
 .suit b{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:13cqw;line-height:.98;margin-top:auto}
 .suit span{font-size:max(6.2cqw,.88rem);font-weight:600;margin-top:4cqw;line-height:1.3}
@@ -96,11 +97,12 @@ nav{display:flex;gap:22px;font-weight:600;font-size:1rem} nav a{text-decoration:
 .c-stock{background:var(--stock);color:var(--table)} .c-table{background:var(--table);color:var(--stock)}
 
 /* ---- two minutes ---- */
-.beats{display:grid;grid-template-columns:.7fr 1.3fr 1fr 1.3fr 1fr;gap:6px;border-radius:22px;overflow:hidden}
+.beats{position:relative;display:grid;grid-template-columns:.7fr 1.3fr 1fr 1.3fr 1fr;gap:6px;border-radius:22px;overflow:hidden}
 .beat{padding:22px 18px 26px;display:flex;flex-direction:column;gap:8px;min-height:220px}
 .beat b{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:clamp(1.5rem,2.6vw,2.2rem);line-height:1}
 .beat span{font-size:1rem;font-weight:500;line-height:1.35} .beat .g{width:30px;height:30px;margin-bottom:auto}
 .b1{background:var(--sun)} .b2{background:var(--coral)} .b3{background:var(--table);color:var(--stock)} .b4{background:var(--ink);color:var(--stock)} .b5{background:#e9ecff}
+.playhead{position:absolute;inset:0;border-right:4px solid var(--stock);box-shadow:3px 0 0 var(--ink);transform:translateX(-100%);pointer-events:none}
 .clock{display:flex;justify-content:space-between;font-weight:700;font-variant-numeric:tabular-nums;margin-top:12px}
 
 /* ---- knowing / doing ---- */
@@ -174,7 +176,7 @@ input[type=search]{flex:1 1 220px} input::placeholder{color:#55587d}
   .hero .wrap,.kd,.ep{grid-template-columns:1fr}
   .stage{max-width:440px;order:2} .hero .say{order:1}
   .suits{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .beats{grid-template-columns:1fr} .beat{min-height:0;flex-direction:row;align-items:center;gap:14px;padding:16px 18px} .beat .g{margin:0;flex:none} .beat b{flex:0 0 5.2em}
+  .beats{grid-template-columns:1fr} .playhead{display:none} .beat{min-height:0;flex-direction:row;align-items:center;gap:14px;padding:16px 18px} .beat .g{margin:0;flex:none} .beat b{flex:0 0 5.2em}
   .proof{grid-template-columns:1fr} .fig{transform:none!important}
   .duo{grid-template-columns:1fr} .facedown{max-width:200px}
   .ep .pin{position:static;max-width:320px}
@@ -213,6 +215,7 @@ input[type=search]{flex:1 1 220px} input::placeholder{color:#55587d}
     <div class="beat b3" data-g="8"><b>Why</b><span>One analogy. No jargon.</span></div>
     <div class="beat b4" data-g="7"><b>What it means</b><span>Strategy, then the line of the accounts it hits.</span></div>
     <div class="beat b5" data-g="6"><b>Open questions</b><span>What nobody knows yet. The last one is for you.</span></div>
+    <i class="playhead" aria-hidden="true"></i>
   </div>
   <div class="clock"><span>0:00</span><span>about 2:00</span></div>
 </div></section>
@@ -268,6 +271,13 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const size = (t, a, b) => t.length <= a ? 's' : t.length <= b ? 'm' : 'l';
 const byId = Object.fromEntries(D.eps.map(e => [e.id, e]));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EASE = 'cubic-bezier(.16,1,.3,1)';
+// deal a row of things onto the table: from a visible resting state, short capped stagger
+function dealIn(nodes, step = 45, max = 12){ if (calm) return;
+  [...nodes].slice(0, max).forEach((n, i) => { const rest = getComputedStyle(n).transform; const r = i % 2 ? 7 : -7;
+    n.animate([{transform:`translate(0,46px) rotate(${r}deg) scale(.94)`,opacity:0},{transform: rest === 'none' ? 'none' : rest, opacity:1}],{duration:520,delay:i*step,easing:EASE,fill:'backwards'}); }); }
+function onceInView(el, fn){ if (calm || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {threshold:.08}); io.observe(el); }
 function card(e){
   const title = e.cover || e.q, research = e.status === 'research';
   const back = research ? `<p class="line m">Still being checked. No line until the facts hold.</p>`
@@ -289,7 +299,8 @@ function flip(c, to, focus){
 }
 async function copyLine(c, btn){
   const e = byId[c.dataset.id];
-  try { await navigator.clipboard.writeText(e.point); btn.textContent = 'Copied'; }
+  try { await navigator.clipboard.writeText(e.point); btn.textContent = 'Copied';
+    if (!calm) c.querySelector('.back .stamp').animate([{transform:'rotate(-9deg) scale(1.7)',opacity:0},{transform:'rotate(-3deg) scale(1)',opacity:1}],{duration:280,easing:EASE}); }
   catch (err) { btn.textContent = 'Select the line to copy'; }
   setTimeout(() => btn.textContent = 'Copy the line', 1800);
 }
@@ -302,17 +313,27 @@ document.addEventListener('click', ev => {
 
 const live = document.getElementById('live'), where = document.getElementById('where');
 const pool = D.eps.filter(e => e.status !== 'research');
-let cur = '1.2', busy = false, timer;
+let cur = '1.2', busy = false;
 live.innerHTML = card(byId[cur]);
-async function deal(){
-  if (busy) return; busy = true; clearTimeout(timer);
+const FROM = 'translate(62%,58%) scale(.3) rotate(24deg)';
+if (!calm) [['.g1','rotate(-17deg)'],['.g2','rotate(-7deg)'],['#live','rotate(5deg)']].forEach(([q,rest],i) =>
+  document.querySelector('.stage ' + q).animate([{transform:FROM,opacity:0},{transform:rest,opacity:1}],{duration:620,delay:120+i*110,easing:EASE,fill:'backwards'}));
+const pile = document.querySelector('.pile');
+function deal(){
+  if (busy) return; busy = true;
   let e; do { e = pool[Math.floor(Math.random() * pool.length)]; } while (e.id === cur);
   cur = e.id;
-  if (!calm) await live.animate([{transform:'rotate(5deg)',opacity:1},{transform:'translate(-70%,-8%) rotate(-28deg)',opacity:0}],{duration:320,easing:'cubic-bezier(.5,0,.75,0)'}).finished;
+  const old = calm ? null : live.cloneNode(true);
   live.innerHTML = card(e); where.textContent = 'Card ' + e.id + ' of 87';
-  if (!calm) await live.animate([{transform:'translate(62%,58%) scale(.3) rotate(24deg)',opacity:.4},{transform:'rotate(5deg)',opacity:1}],{duration:520,easing:'cubic-bezier(.16,1,.3,1)'}).finished;
-  busy = false;
-  timer = setTimeout(() => flip(live.firstElementChild, true, false), calm ? 0 : 650);
+  const c = live.firstElementChild, inner = c.querySelector('.inner');
+  if (calm) { flip(c, true, false); busy = false; return; }
+  // everything starts on the click: the old card leaves, the new one comes off the pile and turns as it lands
+  old.removeAttribute('id'); old.inert = true; live.before(old);
+  old.animate([{transform:'rotate(5deg)',opacity:1},{transform:'translate(-70%,-8%) rotate(-28deg)',opacity:0}],{duration:320,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'}).finished.then(() => old.remove());
+  live.animate([{transform:FROM,opacity:0},{transform:'rotate(5deg)',opacity:1}],{duration:540,delay:260,easing:EASE,fill:'backwards'}).finished.then(() => busy = false);
+  pile.animate([{transform:'none'},{transform:'translate(-5px,-7px) rotate(-4deg)'},{transform:'none'}],{duration:320,delay:240,easing:EASE});
+  inner.style.transitionDelay = '520ms'; void inner.offsetWidth; flip(c, true, false);
+  inner.addEventListener('transitionend', () => inner.style.transitionDelay = '', {once:true});
 }
 document.getElementById('deal').addEventListener('click', deal);
 
@@ -327,6 +348,9 @@ document.getElementById('prev').addEventListener('click', () => step(-1));
 document.getElementById('next').addEventListener('click', () => step(1));
 sp.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
 
+onceInView(document.getElementById('suits'), () => dealIn(document.querySelectorAll('#suits .suit'), 55, 8));
+onceInView(document.querySelector('.beats'), () => { const ph = document.querySelector('.playhead');
+  ph.animate([{transform:'translateX(-100%)',opacity:1},{transform:'translateX(0)',opacity:1,offset:.92},{transform:'translateX(0)',opacity:0}],{duration:2600,delay:250,easing:'linear'}); });
 const range = document.getElementById('knowing'), cols = document.querySelectorAll('.odo .col span'), kbar = document.querySelector('.margin .k');
 function setK(){ const v = +range.value, t = String(v).padStart(2,'0');
   cols.forEach((c,i) => c.style.transform = `translateY(-${t[i]}em)`); kbar.style.width = v + '%';
