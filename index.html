@@ -192,6 +192,26 @@ input[type=search]{flex:1 1 220px} input::placeholder{color:#55587d}
   .grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -18px;padding:8px 18px 26px;scrollbar-width:thin;scrollbar-color:var(--sun) transparent}
   .grid>.card{flex:0 0 72vw;scroll-snap-align:center;min-width:0}
 }
+.joinrow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,3vw,36px);align-items:start}
+.jcard{border-radius:26px;padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;gap:16px;color:var(--ink);box-shadow:0 22px 44px rgba(8,10,50,.36)}
+.j-sun{background:var(--sun);rotate:-1.5deg} .j-stock{background:var(--stock);rotate:.8deg}
+.jcard h3{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:clamp(2rem,3.6vw,2.9rem);line-height:.95}
+.jcard p{font-weight:600;line-height:1.4;max-width:34em} .jcard .fine{font-size:.88rem;font-weight:600;min-height:1.3em}
+.jcard label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.95rem}
+.jcard input,.jcard textarea{font:inherit;font-size:1.05rem;font-weight:600;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:12px 14px;width:100%;resize:vertical}
+.jcard input:focus-visible,.jcard textarea:focus-visible{outline:3px solid var(--table);outline-offset:2px}
+.jcard .two{display:grid;grid-template-columns:1fr 1fr;gap:14px} .jcard .btn{align-self:flex-start} .jcard .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.jcard.sent{align-items:flex-start;justify-content:center;min-height:220px} .jcard .done{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:clamp(2rem,3.6vw,2.9rem);line-height:1}
+.jcard .stamp{align-self:flex-start}
+@media (max-width:860px){.joinrow{grid-template-columns:1fr} .jcard .two{grid-template-columns:1fr} .j-sun,.j-stock{rotate:0deg}}
+.film9.me{margin:0;display:flex;flex-direction:column;gap:12px;rotate:-3deg;max-width:300px;justify-self:center;width:100%}
+.path{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-direction:column;gap:0;border-left:4px solid var(--ink)}
+.path li{display:grid;grid-template-columns:8.5em 1fr;gap:14px;padding:9px 0 9px 18px;position:relative;align-items:baseline}
+.path li::before{content:"";position:absolute;left:-10px;top:1.05em;width:16px;height:16px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 3px var(--sun)}
+.path b{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:1.5rem;line-height:1} .path span{font-weight:600;line-height:1.35}
+.adv{margin-top:22px;background:var(--ink);color:var(--stock);border-radius:16px;padding:16px 20px;font-weight:600;line-height:1.4;max-width:34em} .adv b{color:var(--sun)}
+#bing .note{margin-top:16px}
+@media (max-width:600px){.path li{grid-template-columns:1fr;gap:2px}}
 .reel{justify-content:safe center;gap:clamp(18px,3vw,44px);padding-top:26px}
 .reel>.film9{flex:0 0 min(70vw,290px);margin:0;display:flex;flex-direction:column;gap:14px}
 .film9 video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:var(--ink);border-radius:26px;box-shadow:0 22px 44px rgba(8,10,50,.42);border:6px solid var(--stock)}
@@ -288,11 +308,19 @@ main>section>.deco{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-e
   </div>
 </div></section>
 
-<section class="on-sun"><div class="wrap duo">
-  <div class="facedown"><span>Bing's card<br>is still face down</span></div>
+
+<section class="on-sun" id="bing"><div class="wrap duo">
+  <figure class="film9 me"><video controls playsinline preload="none" poster="films/bing-intro.jpg" src="films/bing-intro.mp4" aria-label="Bing introduces herself"></video><figcaption><span>Bing, in her own words · June take</span></figcaption></figure>
   <div class="head" style="margin:0"><h2>Dealt by Bing, with <em>no pitch</em></h2>
-    <p class="lede">No product is named and nothing is sold in any video. Her own words and photo come here once she has written them.</p>
-    <p class="note">Instagram, LinkedIn and YouTube. Links follow when the channel has its name.</p></div>
+    <p class="lede">Bing Cai has spent twenty years between the commercial side of a company and the technical one. She has worked on both.</p>
+    <ol class="path">
+      <li><b>Generative AI</b><span>Forward deployed engineer: she builds AI inside large companies, with their own people and data.</span></li>
+      <li><b>Engineering</b><span>Full-stack and mobile engineer, then engineering manager.</span></li>
+      <li><b>Business</b><span>A decade as general manager and in B2B sales at a venture-backed startup.</span></li>
+      <li><b>Finance</b><span>Where she started, after NYU Stern.</span></li>
+    </ol>
+    <p class="adv"><b>C-level AI advisor.</b> Bing advises a small number of private clients. By referral only.</p>
+    <p class="note">No product is named and nothing is sold in any video. Instagram, LinkedIn and YouTube links follow when the channel has its name.</p></div>
 </div></section>
 </main>
 <footer><div class="wrap"><p>AI for the boardroom is a working title. Draft of 19 December 2026.</p>
@@ -489,12 +517,25 @@ range.addEventListener('input', setK);
 if (calm) setK(); else { cols.forEach(c => c.style.transform = 'translateY(0)'); kbar.style.width = '0%';
   onceInView(document.querySelector('.margin'), () => { cols.forEach((c, i) => c.style.transitionDuration = (900 + i*300) + 'ms'); kbar.style.transitionDuration = '1100ms'; setK();
     setTimeout(() => { cols.forEach(c => c.style.transitionDuration = ''); kbar.style.transitionDuration = ''; }, 1400); stampIn(document.querySelector('.guess'), 900); }, [document.querySelector('.guess')]); }
+const jc = document.querySelectorAll('.jcard');
+if (jc.length) onceInView(document.querySelector('.joinrow'), () => dealIn(jc, 140, 2), jc);
+jc.forEach(f => f.addEventListener('submit', async ev => { ev.preventDefault(); const note = f.querySelector('.fine'), btn = f.querySelector('button');
+  const url = f.getAttribute('action'); if (!url) { note.textContent = 'This form is not connected yet.'; return; }
+  btn.disabled = true; note.textContent = 'Sending.';
+  try { const r = await fetch(url, {method:'POST', headers:{Accept:'application/json'}, body:new FormData(f)}); if (!r.ok) throw new Error(r.status);
+    f.classList.add('sent'); f.innerHTML = `<p class="done" role="status">${esc(f.dataset.done)}</p><span class="stamp">Sent ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span>`;
+    typeOn(f.querySelector('.done'), 80, 3, 30); stampIn(f.querySelector('.stamp'), 700); }
+  catch (e) { btn.disabled = false; note.textContent = 'That did not go through. Opening the form in a new tab instead.'; f.submit(); } }));
 const reelEls = document.querySelectorAll('.reel .film9');
 if (reelEls.length) onceInView(document.querySelector('.reel'), () => dealIn(reelEls, 110, 4), reelEls);
 const tenEls = [...sp.querySelectorAll('.card')].slice(0, 6);
 onceInView(sp, () => dealIn(tenEls, 70, 6), tenEls);
 const figs = document.querySelectorAll('.proof .fig');
 onceInView(document.querySelector('.proof'), () => figs.forEach((f, i) => { rise(f, i*150, 28); countUp(f.querySelector('b'), 1100, i*150); stampIn(f.querySelector('.stamp'), 700 + i*150); }), figs);
+const meFilm = document.querySelector('.film9.me'), pathEls = document.querySelectorAll('.path li');
+if (meFilm) onceInView(meFilm, () => dealIn([meFilm], 0, 1), [meFilm]);
+if (pathEls.length) onceInView(document.querySelector('.path'), () => pathEls.forEach((n, i) => rise(n, 250 + i*130, 16)), pathEls);
+onceInView(document.querySelector('.adv'), () => stampIn(document.querySelector('.adv'), 500), [document.querySelector('.adv')]);
 const fd = document.querySelector('.facedown');
 onceInView(fd, () => { fd.animate([{transform:'translate(-40%,30px) rotate(-26deg)',opacity:0},{transform:'rotate(3deg)',opacity:1,offset:.6},{transform:'rotate(-6deg)',offset:.8},{transform:'rotate(-4deg)',opacity:1}],{duration:900,easing:EASE,fill:'backwards'});
   stampIn(fd.querySelector('span'), 650); }, [fd]);
